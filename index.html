@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockPulse — Trading Indicator Dashboard</title>
+    <meta name="description" content="Real-time stock trading indicator dashboard with candlestick charts, Ichimoku Cloud, SMA, EMA, RSI, MACD, and Bollinger Bands.">
+    <meta name="theme-color" content="#0a0e17">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="StockPulse">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/icon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header id="app-header">
+        <div class="header-left">
+            <div class="logo" id="logo" aria-label="StockPulse home">
+                <span class="logo-icon" aria-hidden="true">
+                    <svg class="logo-mark" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="catGlow" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#4ecdc4"/>
+                                <stop offset="1" stop-color="#6366f1"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M18 48V22L27 28L32 18L37 28L46 22V48" stroke="url(#catGlow)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M22 43C24.5 39.5 28 38 32 38C36 38 39.5 39.5 42 43" stroke="url(#catGlow)" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M21 33H27" stroke="#4ecdc4" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M37 33H43" stroke="#4ecdc4" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="27" cy="33" r="2.6" fill="#F5A623"/>
+                        <circle cx="37" cy="33" r="2.6" fill="#F5A623"/>
+                        <path d="M30 35.5L32 37.5L34 35.5" stroke="#ff6b6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M11 43L18 40" stroke="#6366f1" stroke-opacity="0.75" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M11 49L18 46" stroke="#6366f1" stroke-opacity="0.75" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M46 40L53 43" stroke="#6366f1" stroke-opacity="0.75" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M46 46L53 49" stroke="#6366f1" stroke-opacity="0.75" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span class="logo-text">StockPulse</span>
+            </div>
+        </div>
+        <div class="header-center">
+            <div class="search-container" id="search-container">
+                <span class="search-icon">⌕</span>
+                <input type="text" id="ticker-input" placeholder="Search ticker (e.g. AAPL, TSLA, MSFT)" autocomplete="off" spellcheck="false">
+                <button id="search-btn" class="btn-search" aria-label="Search stock">→</button>
+                <div class="search-suggestions" id="search-suggestions"></div>
+            </div>
+        </div>
+        <div class="header-right">
+            <button id="install-btn" class="install-btn" type="button" hidden>
+                <span class="install-btn-icon">+</span>
+                <span class="install-btn-text">Install</span>
+            </button>
+            <div class="stock-info" id="stock-info">
+                <span class="stock-name" id="stock-name">—</span>
+                <span class="stock-price" id="stock-price">—</span>
+                <span class="stock-change" id="stock-change">—</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main id="app-main">
+        <!-- Sidebar: Indicators -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Timeframe</h3>
+                <div class="timeframe-btns" id="timeframe-btns">
+                    <button class="tf-btn" data-range="1d">1D</button>
+                    <button class="tf-btn" data-range="5d">5D</button>
+                    <button class="tf-btn active" data-range="1mo">1M</button>
+                    <button class="tf-btn" data-range="3mo">3M</button>
+                    <button class="tf-btn" data-range="6mo">6M</button>
+                    <button class="tf-btn" data-range="1y">1Y</button>
+                    <button class="tf-btn" data-range="5y">5Y</button>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Overlays</h3>
+                <div class="indicator-toggle" id="toggle-sma">
+                    <label class="toggle-switch">
+                        <input type="checkbox" data-indicator="sma">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="indicator-label">SMA <small>(20)</small></span>
+                    <span class="indicator-color" style="background:#f5a623;"></span>
+                </div>
+                <div class="indicator-toggle" id="toggle-ema">
+                    <label class="toggle-switch">
+                        <input type="checkbox" data-indicator="ema">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="indicator-label">EMA <small>(20)</small></span>
+                    <span class="indicator-color" style="background:#7b61ff;"></span>
+                </div>
+                <div class="indicator-toggle" id="toggle-bb">
+                    <label class="toggle-switch">
+                        <input type="checkbox" data-indicator="bb">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="indicator-label">Bollinger Bands <small>(20,2)</small></span>
+                    <span class="indicator-color" style="background:#00d2ff;"></span>
+                </div>
+                <div class="indicator-toggle" id="toggle-ichimoku">
+                    <label class="toggle-switch">
+                        <input type="checkbox" data-indicator="ichimoku">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="indicator-label">Ichimoku Cloud <small>(9,26,52)</small></span>
+                    <span class="indicator-color" style="background:linear-gradient(135deg,#e74c3c,#2ecc71);border-radius:3px;width:16px;"></span>
+                </div>
+                <div class="ichimoku-legend" id="ichimoku-legend" style="display:none;">
+                    <div class="legend-item"><span class="legend-dot" style="background:#e74c3c;"></span>Tenkan-sen (9)</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#3498db;"></span>Kijun-sen (26)</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:rgba(46,204,113,0.6);"></span>Senkou A</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:rgba(231,76,60,0.6);"></span>Senkou B</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#f39c12;"></span>Chikou Span</div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Oscillators</h3>
+                <div class="indicator-toggle" id="toggle-rsi">
+                    <label class="toggle-switch">
+                        <input type="checkbox" data-indicator="rsi">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="indicator-label">RSI <small>(14)</small></span>
+                    <span class="indicator-color" style="background:#ff6b6b;"></span>
+                </div>
+                <div class="indicator-toggle" id="toggle-macd">
+                    <label class="toggle-switch">
+                        <input type="checkbox" data-indicator="macd">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="indicator-label">MACD <small>(12,26,9)</small></span>
+                    <span class="indicator-color" style="background:#4ecdc4;"></span>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Quick Stats</h3>
+                <div class="stats-grid" id="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Open</span>
+                        <span class="stat-value" id="stat-open">—</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">High</span>
+                        <span class="stat-value" id="stat-high">—</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Low</span>
+                        <span class="stat-value" id="stat-low">—</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Close</span>
+                        <span class="stat-value" id="stat-close">—</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Volume</span>
+                        <span class="stat-value" id="stat-volume">—</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Avg Vol</span>
+                        <span class="stat-value" id="stat-avgvol">—</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Chart Area -->
+        <section class="chart-area" id="chart-area">
+            <div class="chart-wrapper">
+                <div class="chart-loading" id="chart-loading">
+                    <div class="spinner"></div>
+                    <span>Loading chart data…</span>
+                </div>
+                <div id="main-chart" class="chart-container"></div>
+            </div>
+            <div id="rsi-chart-wrapper" class="sub-chart-wrapper" style="display:none;">
+                <div class="sub-chart-label">RSI (14)</div>
+                <div id="rsi-chart" class="sub-chart-container"></div>
+            </div>
+            <div id="macd-chart-wrapper" class="sub-chart-wrapper" style="display:none;">
+                <div class="sub-chart-label">MACD (12, 26, 9)</div>
+                <div id="macd-chart" class="sub-chart-container"></div>
+            </div>
+            <!-- Pattern Signals Panel -->
+            <div class="pattern-signals-bar" id="pattern-signals-bar" style="display:none;">
+                <div class="signals-header">
+                    <span class="signals-icon">⚡</span>
+                    <span class="signals-title">Chikou Span Pattern Signals</span>
+                </div>
+                <div class="signals-list" id="signals-list"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="install-sheet" id="install-sheet" hidden>
+        <div class="install-sheet-backdrop" id="install-sheet-backdrop"></div>
+        <div class="install-sheet-card" role="dialog" aria-modal="true" aria-labelledby="install-sheet-title">
+            <button id="install-sheet-close" class="install-sheet-close" type="button" aria-label="Close install instructions">×</button>
+            <span class="install-sheet-kicker">Home Screen Shortcut</span>
+            <h2 id="install-sheet-title">Install StockPulse</h2>
+            <p id="install-sheet-copy" class="install-sheet-copy"></p>
+            <ol id="install-sheet-steps" class="install-sheet-steps"></ol>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

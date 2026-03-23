@@ -1,0 +1,18 @@
+{
+  "name": "StockPulse",
+  "short_name": "StockPulse",
+  "description": "Trading indicator dashboard with candlestick charts, overlays, and oscillators.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0e17",
+  "theme_color": "#0a0e17",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
